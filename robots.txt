@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mnooralshy-debug.github.io/nabd-media/sitemap.xml

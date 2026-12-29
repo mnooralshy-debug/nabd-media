@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="نبض ميديا — أداة عربية آمنة لحفظ روابط الفيديو المباشرة (.mp4/.webm) المرخّصة وأدوات معالجة الفيديو المحلية، مع لوحة أرباح إعلانات وإدارة التحويل إلى بطاقة كي كارد." />
+  <title>نبض ميديا — حفظ الفيديوهات المباشرة وأدوات الميديا ولوحة كي كارد</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --placeholder: #94a3b8;
+      --code-foreground: #0f766e;
+      --primary: #0f766e;
+      --primary-foreground: #ffffff;
+      --link: #0284c7;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1116;
+        --content: #111a22;
+        --card: #16202a;
+        --card-border: #243342;
+        --border: #334659;
+        --foreground: #f1f5f9;
+        --muted-foreground: #94a3b8;
+        --placeholder: #64748b;
+        --code-foreground: #5eead4;
+        --primary: #14b8a6;
+        --primary-foreground: #062825;
+        --link: #38bdf8;
+        --success: #34d399;
+        --warning: #fbbf24;
+        --error: #f87171;
+      }
+    }
+    body { font-family: "Segoe UI", Tahoma, system-ui, -apple-system, sans-serif; }
+  </style>
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .surface-card {
+      background-color: var(--card);
+      border: 1px solid var(--card-border);
+      transition: border-color 160ms ease, transform 160ms ease;
+    }
+    .surface-card-interactive:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .qi-card-visual {
+      background: linear-gradient(135deg, #0d544b 0%, #0d3a35 60%, #082320 100%);
+      color: #f8fafc;
+      position: relative;
+      overflow: hidden;
+    }
+    .qi-card-visual::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: -40px;
+      top: -50px;
+      width: 190px;
+      height: 190px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+    .qi-card-visual::after {
+      content: "";
+      position: absolute;
+      inset-inline-end: -30px;
+      bottom: -60px;
+      width: 170px;
+      height: 170px;
+      border-radius: 9999px;
+      background: rgba(245, 197, 66, 0.14);
+      pointer-events: none;
+    }
+
+    .ad-slot-box {
+      background-color: var(--content);
+      border: 1px dashed var(--border);
+      transition: border-color 150ms ease;
+    }
+    .ad-slot-box:hover {
+      border-color: var(--primary);
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-enter { animation: fadeSlide 180ms ease-out forwards; }
+
+    .switch-track {
+      width: 40px;
+      height: 22px;
+      border-radius: 9999px;
+      background-color: var(--border);
+      position: relative;
+      transition: background-color 160ms ease;
+      flex-shrink: 0;
+    }
+    .switch-track[data-on="true"] { background-color: var(--primary); }
+    .switch-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background-color: #ffffff;
+      position: absolute;
+      top: 3px;
+      inset-inline-start: 3px;
+      transition: transform 160ms ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+    .switch-track[data-on="true"] .switch-thumb { transform: translateX(-18px); }
+    [dir="ltr"] .switch-track[data-on="true"] .switch-thumb { transform: translateX(18px); }
+
+    .dropzone-active {
+      border-color: var(--primary) !important;
+      background-color: var(--content) !important;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+  </style>
+  <link rel="canonical" href="https://mnooralshy-debug.github.io/nabd-media/" />
+  <meta property="og:title" content="نبض ميديا — حفظ الفيديوهات المباشرة وأدوات الميديا" />
+  <meta property="og:description" content="أداة عربية آمنة لحفظ روابط الفيديو المباشرة المرخّصة (.mp4/.webm) وأدوات الفيديو المحلية." />
+  <meta property="og:url" content="https://mnooralshy-debug.github.io/nabd-media/" />
+  <meta property="og:type" content="website" />
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 text-sm leading-relaxed">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 border-b border-[var(--card-border)] bg-[var(--background)]/95 backdrop-blur-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6">
+      <div class="h-14 flex items-center justify-between gap-2">
+        <button type="button" id="brand-btn" class="flex items-center gap-2.5 min-w-0 text-start">
+          <div class="w-9 h-9 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0 shadow-sm">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12" />
+              <path d="m7 10 5 5 5-5" />
+              <path d="M5 20h14" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="font-bold text-sm sm:text-base leading-tight truncate">نبض ميديا</div>
+            <div class="text-xs text-[var(--muted-foreground)] leading-tight truncate hidden sm:block">حفظ الفيديو المباشر • جاهز للإعلانات</div>
+          </div>
+        </button>
+
+        <nav aria-label="التبديل بين الواجهات" class="flex items-center gap-1 p-1 rounded-xl bg-[var(--content)] border border-[var(--card-border)] shrink-0">
+          <button type="button" data-mode="public" class="mode-tab px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors">
+            أداة الفيديو
+          </button>
+          <button type="button" data-mode="owner" class="mode-tab px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5">
+            <span>الأرباح وكي كارد</span>
+            <span id="header-balance-pill" dir="ltr" class="hidden sm:inline-block tabular-nums px-1.5 py-0.5 rounded-md bg-[var(--success)]/15 text-[var(--success)] text-xs font-bold">$148.50</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Policy & Scope Notice -->
+  <div class="border-b border-[var(--card-border)] bg-[var(--content)]">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 text-[var(--muted-foreground)] min-w-0">
+        <span class="inline-block w-2 h-2 rounded-full bg-[var(--success)] shrink-0" aria-hidden="true"></span>
+        <span>مخصّص لروابط الفيديو المباشرة (<code dir="ltr" class="font-mono">.mp4 / .webm</code>) والملفات التي تملك حقوقها فقط — بدون تجاوز DRM أو حقوق النشر.</span>
+      </div>
+      <button type="button" id="top-google-guide-btn" class="text-[var(--link)] hover:underline font-medium whitespace-nowrap">
+        خطوات النشر على كوكل ←
+      </button>
+    </div>
+  </div>
+
+  <main class="max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-7">
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: PUBLIC VIDEO SAVER & TOOLS SITE                   -->
+    <!-- ========================================================= -->
+    <section id="view-public" class="space-y-6">
+
+      <!-- Ad Slot 1: Header Leaderboard -->
+      <div id="slot-header-wrap"></div>
+
+      <!-- Main Hero Tool -->
+      <div class="surface-card rounded-2xl p-4 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div class="space-y-1">
+            <h1 class="text-xl sm:text-2xl font-bold leading-snug text-[var(--foreground)]">أداة حفظ روابط الفيديو المباشرة واستخراج الصور المصغّرة</h1>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+              الصق رابط ملف فيديو مباشر مرخّص (مثل <code dir="ltr" class="font-mono text-[var(--code-foreground)]">https://example.com/video.mp4</code>) أو اختر فيديو من جهازك لمعاينته والتقاط صورة مصغّرة منه محلياً.
+            </p>
+          </div>
+          <!-- Tool Mode Tabs -->
+          <div class="flex items-center gap-1 p-1 rounded-xl bg-[var(--content)] border border-[var(--card-border)] shrink-0 self-start sm:self-auto">
+            <button type="button" data-vtab="url" class="vtool-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap">رابط مباشر</button>
+            <button type="button" data-vtab="local" class="vtool-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap">ملف من جهازك</button>
+          </div>
+        </div>
+
+        <!-- TAB A: Direct URL Downloader -->
+        <div id="vtab-url" class="space-y-4">
+          <form id="url-form" class="flex flex-col sm:flex-row gap-2.5" novalidate>
+            <div class="relative flex-1 min-w-0">
+              <input id="video-url-input" type="url" dir="ltr" placeholder="https://example.com/sample-video.mp4" aria-label="رابط ملف الفيديو المباشر"
+                class="w-full h-11 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3.5 text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)]" />
+            </div>
+            <button type="submit" class="h-11 px-5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold whitespace-nowrap hover:opacity-95 transition-opacity shrink-0">
+              فحص وتحميل الفيديو
+            </button>
+          </form>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)] font-mono" dir="ltr">.mp4</span>
+              <span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)] font-mono" dir="ltr">.webm</span>
+              <span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)] font-mono" dir="ltr">.mov</span>
+              <span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)] font-mono" dir="ltr">.m4v</span>
+            </div>
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input id="rights-confirm" type="checkbox" checked class="w-4 h-4 accent-[var(--primary)]" />
+              <span>أقرّ بأنني أملك الفيديو أو لدي إذن بتنزيله</span>
+            </label>
+          </div>
+
+          <!-- Feedback / Notice Box -->
+          <div id="url-feedback" class="hidden rounded-xl border p-4 text-xs leading-relaxed"></div>
+
+          <!-- Prepared Download Result Card -->
+          <div id="url-result-card" class="hidden rounded-xl border border-[var(--card-border)] bg-[var(--content)] p-4 space-y-3 animate-enter">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="min-w-0 space-y-0.5">
+                <div class="text-xs text-[var(--muted-foreground)]">ملف فيديو مباشر جاهز</div>
+                <div id="res-filename" dir="ltr" class="font-mono text-sm font-bold text-[var(--foreground)] truncate">video.mp4</div>
+                <div id="res-meta" class="text-xs text-[var(--muted-foreground)]"></div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button type="button" id="res-download-btn" class="h-9 px-4 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-95 transition-opacity">
+                  بدء التنزيل المباشر
+                </button>
+                <a id="res-open-link" href="#" target="_blank" rel="noopener noreferrer" class="h-9 px-3.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs font-semibold flex items-center hover:border-[var(--primary)]">
+                  فتح الرابط ↗
+                </a>
+              </div>
+            </div>
+            <div id="res-progress-wrap" class="hidden space-y-1">
+              <div class="w-full h-2 rounded-full bg-[var(--card)] overflow-hidden">
+                <div id="res-progress-bar" class="h-full bg-[var(--primary)] transition-all duration-150" style="width: 0%;"></div>
+              </div>
+              <div id="res-progress-text" class="text-xs text-[var(--muted-foreground)]"></div>
+            </div>
+            <video id="res-preview-video" controls playsinline preload="metadata" class="w-full max-h-72 rounded-lg bg-black/80 hidden"></video>
+          </div>
+        </div>
+
+        <!-- TAB B: Local Video File Inspector & Thumbnail Extractor -->
+        <div id="vtab-local" class="hidden space-y-4">
+          <div id="local-dropzone" class="rounded-xl border-2 border-dashed border-[var(--border)] bg-[var(--background)] p-6 text-center space-y-3 transition-colors">
+            <div class="w-11 h-11 rounded-xl bg-[var(--primary)]/10 text-[var(--primary)] flex items-center justify-center mx-auto">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>
+            </div>
+            <div class="space-y-1">
+              <div class="text-sm font-bold text-[var(--foreground)]">اختر فيديو من جهازك أو اسحبه إلى هنا</div>
+              <p class="text-xs text-[var(--muted-foreground)]">تتم المعاينة واستخراج الصورة المصغّرة محلياً داخل متصفحك — لا يُرفع أي ملف إلى الإنترنت.</p>
+            </div>
+            <label class="inline-flex items-center justify-center h-9 px-4 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold cursor-pointer hover:opacity-95">
+              اختيار ملف فيديو
+              <input id="local-file-input" type="file" accept="video/*" class="hidden" />
+            </label>
+          </div>
+
+          <div id="local-workspace" class="hidden space-y-4 animate-enter">
+            <video id="local-video-player" controls playsinline class="w-full max-h-80 rounded-xl bg-black"></video>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+              <div class="rounded-xl bg-[var(--content)] p-3 border border-[var(--card-border)]">
+                <div class="text-[var(--muted-foreground)]">اسم الملف</div>
+                <div id="lv-name" dir="ltr" class="font-semibold truncate mt-0.5">—</div>
+              </div>
+              <div class="rounded-xl bg-[var(--content)] p-3 border border-[var(--card-border)]">
+                <div class="text-[var(--muted-foreground)]">الحجم</div>
+                <div id="lv-size" dir="ltr" class="font-bold tabular-nums mt-0.5">—</div>
+              </div>
+              <div class="rounded-xl bg-[var(--content)] p-3 border border-[var(--card-border)]">
+                <div class="text-[var(--muted-foreground)]">الدقة (الأبعاد)</div>
+                <div id="lv-res" dir="ltr" class="font-bold tabular-nums mt-0.5">—</div>
+              </div>
+              <div class="rounded-xl bg-[var(--content)] p-3 border border-[var(--card-border)]">
+                <div class="text-[var(--muted-foreground)]">المدة الزمنية</div>
+                <div id="lv-dur" dir="ltr" class="font-bold tabular-nums mt-0.5">—</div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button type="button" id="capture-thumb-png" class="h-9 px-4 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-95">
+                التقاط وحفظ الإطار الحالي (PNG)
+              </button>
+              <button type="button" id="capture-thumb-jpg" class="h-9 px-4 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] text-xs font-semibold">
+                حفظ كصورة خفيفة (JPG)
+              </button>
+              <span class="text-xs text-[var(--muted-foreground)]">أوقف الفيديو عند اللحظة المطلوبة ثم اضغط حفظ الصورة.</span>
+            </div>
+            <canvas id="thumb-canvas" class="hidden"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grid: Content & Sidebar -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Main Column (8 cols) -->
+        <div class="lg:col-span-8 space-y-6 min-w-0">
+
+          <!-- Inline Responsive Ad Slot (Below Tool) -->
+          <div id="slot-belowtool-wrap"></div>
+
+          <!-- Supported vs Unsupported Policy Box (Honest & Clear for Users & AdSense) -->
+          <div class="surface-card rounded-2xl p-4 sm:p-5 space-y-3">
+            <h2 class="text-base font-bold">ما الذي يدعمه الموقع ولماذا؟ (مهم للقبول في كوكل و AdSense)</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs leading-relaxed">
+              <div class="rounded-xl bg-[var(--content)] p-3.5 space-y-1.5 border border-[var(--card-border)]">
+                <div class="font-bold text-[var(--success)]">✓ مسموح ومدعوم بالكامل</div>
+                <ul class="space-y-1 text-[var(--muted-foreground)] list-disc list-inside">
+                  <li>روابط ملفات الفيديو المباشرة المرخّصة (<code dir="ltr">.mp4 / .webm</code>).</li>
+                  <li>فيديوهاتك الخاصة أو مواد المشاع الإبداعي (Creative Commons).</li>
+                  <li>أدوات محلية: فحص الدقة والحجم والمدة واستخراج الصور المصغّرة.</li>
+                  <li>شروحات ومقالات أصلية مفيدة تجذب زيارات من بحث كوكل.</li>
+                </ul>
+              </div>
+              <div class="rounded-xl bg-[var(--content)] p-3.5 space-y-1.5 border border-[var(--card-border)]">
+                <div class="font-bold text-[var(--error)]">✕ غير مدعوم لحماية موقعك</div>
+                <ul class="space-y-1 text-[var(--muted-foreground)] list-disc list-inside">
+                  <li>تجاوز حماية DRM أو المحتوى المشفّر والمحمي بحقوق النشر.</li>
+                  <li>استخراج الفيديوهات من منصات تمنع ذلك في شروطها.</li>
+                  <li>مواقع التحميل المخالفة تُرفض عادةً من <strong>Google AdSense</strong> أو تتعرض للحظر في البحث.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Original SEO Articles (Helps Google Search Indexing & AdSense Approval) -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-base font-bold">شروحات ومقالات الميديا والربح</h2>
+              <span class="text-xs text-[var(--muted-foreground)]">محتوى أصلي يدعم ظهورك في كوكل</span>
+            </div>
+            <div id="articles-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+          </div>
+
+          <!-- Compact USD <-> IQD Quick Bar -->
+          <div class="surface-card rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm sm:text-base font-bold">حاسبة سريعة: أرباح الإعلانات بالدينار العراقي</h2>
+              <button type="button" id="open-withdraw-inline" class="text-xs text-[var(--link)] hover:underline font-medium">لوحة كي كارد ←</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <label class="block space-y-1">
+                <span class="text-xs text-[var(--muted-foreground)]">أرباحك بالدولار ($)</span>
+                <input id="fx-usd" type="number" min="0" value="100" dir="ltr" class="w-full h-9 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-sm font-bold tabular-nums" />
+              </label>
+              <label class="block space-y-1">
+                <span class="text-xs text-[var(--muted-foreground)]">سعر الصرف (دينار/$)</span>
+                <input id="fx-rate" type="number" min="100" step="5" value="1310" dir="ltr" class="w-full h-9 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-sm font-bold tabular-nums" />
+              </label>
+              <div class="space-y-1">
+                <span class="text-xs text-[var(--muted-foreground)]">المعادل بالدينار</span>
+                <div id="fx-result" dir="ltr" class="w-full h-9 rounded-lg border border-[var(--primary)]/30 bg-[var(--primary)]/10 px-3 flex items-center text-sm font-bold tabular-nums">131,000 IQD</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar (4 cols) -->
+        <aside class="lg:col-span-4 space-y-5 min-w-0">
+          <!-- Ad Slot 2: Sidebar Rectangle -->
+          <div id="slot-sidebar-wrap"></div>
+
+          <!-- Direct Local Sponsor Card -->
+          <div id="slot-sponsor-wrap"></div>
+
+          <!-- Owner Quick Balance Card -->
+          <div class="surface-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-[var(--muted-foreground)]">الرصيد التجريبي للإعلانات</span>
+              <span class="text-xs font-bold text-[var(--primary)]">كي كارد</span>
+            </div>
+            <div class="flex items-baseline justify-between gap-2">
+              <span id="sidebar-balance-usd" dir="ltr" class="text-2xl font-bold tabular-nums">$148.50</span>
+              <span id="sidebar-balance-iqd" dir="ltr" class="text-xs text-[var(--muted-foreground)] tabular-nums">194,535 IQD</span>
+            </div>
+            <button type="button" id="sidebar-withdraw-btn" class="w-full h-9 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-95">
+              إدارة السحب إلى كي كارد
+            </button>
+          </div>
+
+          <!-- Publishing Status Box -->
+          <div class="surface-card rounded-2xl p-4 space-y-2.5 text-xs">
+            <div class="font-bold text-sm">جاهز للنشر على بحث كوكل</div>
+            <ul class="space-y-1.5 text-[var(--muted-foreground)]">
+              <li class="flex items-center gap-2"><span class="text-[var(--success)] font-bold">✓</span> وسوم SEO وملف <code dir="ltr" class="font-mono">sitemap.xml</code> جاهز</li>
+              <li class="flex items-center gap-2"><span class="text-[var(--success)] font-bold">✓</span> ملف <code dir="ltr" class="font-mono">robots.txt</code> و <code dir="ltr" class="font-mono">ads.txt</code></li>
+              <li class="flex items-center gap-2"><span class="text-[var(--success)] font-bold">✓</span> صفحة سياسة حقوق النشر وDMCA</li>
+            </ul>
+            <button type="button" id="sidebar-google-btn" class="w-full h-8 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] font-semibold">
+              افتح دليل النشر على كوكل
+            </button>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Footer -->
+      <footer class="pt-6 mt-4 border-t border-[var(--card-border)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[var(--muted-foreground)]">
+        <div><span class="font-bold text-[var(--foreground)]">نبض ميديا</span> — أداة حفظ روابط الفيديو المباشرة المرخّصة وأدوات الميديا المحلية.</div>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <button type="button" data-policy="about" class="policy-btn hover:text-[var(--foreground)] hover:underline">من نحن</button>
+          <button type="button" data-policy="privacy" class="policy-btn hover:text-[var(--foreground)] hover:underline">سياسة الخصوصية</button>
+          <button type="button" data-policy="dmca" class="policy-btn hover:text-[var(--foreground)] hover:underline">حقوق النشر (DMCA)</button>
+          <button type="button" data-policy="contact" class="policy-btn hover:text-[var(--foreground)] hover:underline">اتصل بنا</button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: OWNER DASHBOARD (EARNINGS, QI CARD, ADS, GOOGLE)  -->
+    <!-- ========================================================= -->
+    <section id="view-owner" class="hidden space-y-5">
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--card-border)] pb-3">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0" role="tablist">
+          <button type="button" data-otab="overview" class="owner-tab px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap">الأرباح والمؤشرات</button>
+          <button type="button" data-otab="withdraw" class="owner-tab px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap">التحويل إلى كي كارد</button>
+          <button type="button" data-otab="ads" class="owner-tab px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap">الإعلانات و AdSense</button>
+          <button type="button" data-otab="publish" class="owner-tab px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap">النشر على كوكل</button>
+        </div>
+        <button type="button" id="reset-demo-btn" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] whitespace-nowrap self-start sm:self-auto">
+          إعادة تعيين التجريبي
+        </button>
+      </div>
+
+      <!-- OWNER TAB 1: OVERVIEW -->
+      <div id="otab-overview" class="space-y-5">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="surface-card rounded-2xl p-4 space-y-1">
+            <div class="text-xs text-[var(--muted-foreground)]">الرصيد المتاح (تجريبي)</div>
+            <div id="kpi-balance" dir="ltr" class="text-xl sm:text-2xl font-bold tabular-nums text-end sm:text-start">$148.50</div>
+            <div id="kpi-balance-iqd" dir="ltr" class="text-xs text-[var(--success)] font-medium tabular-nums text-end sm:text-start">≈ 194,535 IQD</div>
+          </div>
+          <div class="surface-card rounded-2xl p-4 space-y-1">
+            <div class="text-xs text-[var(--muted-foreground)]">أرباح اليوم</div>
+            <div id="kpi-today" dir="ltr" class="text-xl sm:text-2xl font-bold tabular-nums text-end sm:text-start">$6.40</div>
+            <div class="text-xs text-[var(--muted-foreground)]">محاكاة تفاعلية</div>
+          </div>
+          <div class="surface-card rounded-2xl p-4 space-y-1">
+            <div class="text-xs text-[var(--muted-foreground)]">عمليات الأداة / المشاهدات</div>
+            <div id="kpi-impressions" dir="ltr" class="text-xl sm:text-2xl font-bold tabular-nums text-end sm:text-start">12,480</div>
+            <div id="kpi-clicks" class="text-xs text-[var(--muted-foreground)]">النقرات: 184</div>
+          </div>
+          <div class="surface-card rounded-2xl p-4 space-y-1">
+            <div class="text-xs text-[var(--muted-foreground)]">متوسط العائد (RPM)</div>
+            <div id="kpi-rpm" dir="ltr" class="text-xl sm:text-2xl font-bold tabular-nums text-end sm:text-start">$1.85</div>
+            <div class="text-xs text-[var(--muted-foreground)]">لكل 1,000 ظهور</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-8 surface-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm sm:text-base font-bold">مؤشر الأرباح اليومية (USD)</h2>
+              <div class="flex items-center gap-1 p-1 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+                <button type="button" data-range="7" class="chart-range-btn px-2.5 py-1 rounded-md text-xs font-semibold">7 أيام</button>
+                <button type="button" data-range="14" class="chart-range-btn px-2.5 py-1 rounded-md text-xs font-semibold">14 يوم</button>
+              </div>
+            </div>
+            <div class="relative w-full h-56 sm:h-64">
+              <canvas id="earnings-canvas" class="w-full h-full block"></canvas>
+              <div id="chart-tooltip" class="hidden pointer-events-none absolute z-10 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] shadow-md text-xs"></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 surface-card rounded-2xl p-4 sm:p-5 space-y-3 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm sm:text-base font-bold">آخر الحركات</h2>
+              <button type="button" id="simulate-traffic-btn" class="text-xs text-[var(--link)] hover:underline font-medium">+ محاكاة زوار</button>
+            </div>
+            <ul id="activity-feed" class="space-y-2.5 divide-y divide-[var(--card-border)]"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- OWNER TAB 2: WITHDRAW TO QI CARD -->
+      <div id="otab-withdraw" class="hidden space-y-5">
+        <div class="surface-card rounded-2xl p-4 flex items-start gap-3 border-s-4 border-s-[var(--warning)] text-xs leading-relaxed">
+          <div class="w-7 h-7 rounded-lg bg-[var(--warning)]/15 text-[var(--warning)] flex items-center justify-center shrink-0 font-bold">!</div>
+          <p class="text-[var(--muted-foreground)]">
+            <strong class="text-[var(--foreground)]">ملاحظة شفافية:</strong>
+            التحويل هنا محاكاة لتنظيم طلبات السحب وحساب الصافي بالدينار العراقي. شبكات مثل Google AdSense تحوّل عبر حوالة بنكية (IBAN/SWIFT) عند $100 ثم تُنقل لحسابك/كي كارد، أو تستلم مباشرة عبر كي كارد من المعلنين المحليين. <strong class="text-[var(--foreground)]">لا تدخل أبداً رمز CVV أو PIN في أي موقع.</strong>
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="qi-card-visual rounded-2xl p-5 sm:p-6 shadow-md space-y-6 select-none">
+              <div class="relative z-10 flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-xs opacity-80">بطاقة الاستلام</div>
+                  <div class="text-lg font-bold">Qi Card • كي كارد</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-white/15">MasterCard</span>
+              </div>
+              <div class="relative z-10 space-y-1">
+                <div class="text-xs opacity-75">رقم البطاقة (مُخفى)</div>
+                <div id="preview-card-number" dir="ltr" class="font-mono text-lg tracking-widest tabular-nums text-end">•••• •••• •••• 4829</div>
+              </div>
+              <div class="relative z-10 flex items-end justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="text-xs opacity-75">الاسم</div>
+                  <div id="preview-card-holder" class="text-sm font-semibold truncate">أحمد علي الربيعي</div>
+                </div>
+                <div class="text-end shrink-0">
+                  <div class="text-xs opacity-75">المتاح</div>
+                  <div id="preview-card-balance" dir="ltr" class="text-base font-bold tabular-nums">$148.50</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <form id="withdraw-form" class="lg:col-span-7 surface-card rounded-2xl p-4 sm:p-6 space-y-4" novalidate>
+            <h2 class="text-base font-bold pb-2 border-b border-[var(--card-border)]">طلب تحويل تجريبي إلى كي كارد</h2>
+            <label class="block space-y-1.5">
+              <span class="text-xs font-semibold">مسار استلام الأرباح</span>
+              <select id="wd-route" class="w-full h-10 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-xs">
+                <option value="direct" data-min="10" data-fee-pct="0" data-fee-fixed="0">إعلانات مباشرة → كي كارد (حد أدنى $10 • رسوم 0%)</option>
+                <option value="intermediary" data-min="25" data-fee-pct="2.5" data-fee-fixed="1">Payoneer / شبكات بديلة → كي كارد (حد أدنى $25 • 2.5% + $1)</option>
+                <option value="adsense" data-min="100" data-fee-pct="0" data-fee-fixed="15">Google AdSense → IBAN → كي كارد (حد أدنى $100 • عمولة تقديرية $15)</option>
+              </select>
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label class="block space-y-1.5">
+                <span class="text-xs font-semibold">اسم صاحب البطاقة</span>
+                <input id="wd-holder" type="text" value="أحمد علي الربيعي" class="w-full h-10 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-xs" />
+              </label>
+              <label class="block space-y-1.5">
+                <span class="text-xs font-semibold">رقم كي كارد (16 رقم — بدون CVV)</span>
+                <input id="wd-card" type="text" inputmode="numeric" maxlength="19" value="5200 0000 0000 4829" dir="ltr" class="w-full h-10 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-xs font-mono tabular-nums" />
+              </label>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label class="block space-y-1.5">
+                <span class="text-xs font-semibold">المبلغ (USD)</span>
+                <input id="wd-amount" type="number" min="1" step="0.5" value="50" dir="ltr" class="w-full h-10 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-sm font-bold tabular-nums" />
+              </label>
+              <label class="block space-y-1.5">
+                <span class="text-xs font-semibold">سعر الصرف (دينار لكل $1)</span>
+                <input id="wd-rate" type="number" min="100" step="5" value="1310" dir="ltr" class="w-full h-10 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-sm font-bold tabular-nums" />
+              </label>
+            </div>
+            <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-3.5 space-y-1.5 text-xs">
+              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">العمولة التقديرية:</span><span id="calc-fee" dir="ltr" class="font-bold text-[var(--error)]">-$0.00</span></div>
+              <div class="flex justify-between text-sm font-bold"><span>الصافي بالدولار:</span><span id="calc-net-usd" dir="ltr" class="text-[var(--success)] tabular-nums">$50.00</span></div>
+              <div class="flex justify-between text-sm font-bold"><span>الصافي بالدينار:</span><span id="calc-net-iqd" dir="ltr" class="text-[var(--primary)] tabular-nums">65,500 IQD</span></div>
+            </div>
+            <div id="wd-error" class="hidden text-xs font-medium text-[var(--error)] bg-[var(--error)]/10 rounded-lg px-3 py-2"></div>
+            <button type="submit" class="w-full h-10 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm hover:opacity-95">تأكيد طلب التحويل التجريبي</button>
+          </form>
+        </div>
+
+        <div class="surface-card rounded-2xl overflow-hidden">
+          <div class="p-4 border-b border-[var(--card-border)] flex justify-between items-center">
+            <h3 class="text-sm font-bold">سجل التحويلات</h3>
+            <span id="tx-count" class="text-xs text-[var(--muted-foreground)]"></span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-start min-w-[560px]">
+              <thead class="bg-[var(--content)] text-[var(--muted-foreground)]">
+                <tr>
+                  <th class="px-4 py-3 text-start font-semibold">التاريخ</th>
+                  <th class="px-4 py-3 text-start font-semibold">المسار</th>
+                  <th class="px-4 py-3 text-start font-semibold">البطاقة</th>
+                  <th class="px-4 py-3 text-start font-semibold">USD</th>
+                  <th class="px-4 py-3 text-start font-semibold">IQD</th>
+                  <th class="px-4 py-3 text-start font-semibold">الحالة</th>
+                </tr>
+              </thead>
+              <tbody id="tx-tbody" class="divide-y divide-[var(--card-border)]"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- OWNER TAB 3: ADS & ADSENSE -->
+      <div id="otab-ads" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-6 surface-card rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+            <h2 class="text-base font-bold">المساحات الإعلانية</h2>
+            <select id="ad-display-mode" class="h-8 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2 text-xs">
+              <option value="demo">إعلانات تجريبية</option>
+              <option value="blueprint">مواضع كود AdSense</option>
+            </select>
+          </div>
+          <div id="ad-toggles-list" class="space-y-3"></div>
+        </div>
+
+        <div class="lg:col-span-6 surface-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0">
+          <h2 class="text-base font-bold">توليد كود Google AdSense وملف ads.txt</h2>
+          <label class="block space-y-1.5">
+            <span class="text-xs font-semibold">معرّف الناشر (Publisher ID)</span>
+            <input id="pub-id-input" type="text" dir="ltr" value="pub-1234567890123456" class="w-full h-10 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-xs font-mono" />
+          </label>
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs"><span class="font-semibold">كود &lt;head&gt;</span><button type="button" data-copy="snippet-head" class="copy-btn text-[var(--link)] hover:underline">نسخ</button></div>
+            <pre id="snippet-head" dir="ltr" class="p-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)] text-xs font-mono overflow-x-auto"></pre>
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs"><span class="font-semibold">ملف ads.txt</span><button type="button" data-copy="snippet-adstxt" class="copy-btn text-[var(--link)] hover:underline">نسخ</button></div>
+            <pre id="snippet-adstxt" dir="ltr" class="p-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)] text-xs font-mono overflow-x-auto"></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- OWNER TAB 4: PUBLISH TO GOOGLE GUIDE -->
+      <div id="otab-publish" class="hidden space-y-5">
+        <div class="surface-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold">خطوات نشر الموقع على الإنترنت وظهوره في بحث كوكل</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">اتّبع هذه الخطوات بالترتيب ليصبح موقعك متاحاً برابط حقيقي وقابلاً للفهرسة والربح.</p>
+            </div>
+            <span id="guide-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-[var(--primary)]/15 text-[var(--primary)]">0 / 5</span>
+          </div>
+          <div id="guide-list" class="space-y-2.5"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div class="surface-card rounded-2xl p-4 sm:p-5 space-y-2">
+            <h3 class="text-sm font-bold">مثال ملف sitemap.xml (جاهز لجوجل)</h3>
+            <pre id="snippet-sitemap" dir="ltr" class="p-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)] font-mono overflow-x-auto">&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"&gt;
+  &lt;url&gt;
+    &lt;loc&gt;https://mnooralshy-debug.github.io/nabd-media/&lt;/loc&gt;
+    &lt;changefreq&gt;daily&lt;/changefreq&gt;
+    &lt;priority&gt;1.0&lt;/priority&gt;
+  &lt;/url&gt;
+&lt;/urlset&gt;</pre>
+            <button type="button" data-copy="snippet-sitemap" class="copy-btn text-[var(--link)] hover:underline font-semibold">نسخ sitemap.xml</button>
+          </div>
+          <div class="surface-card rounded-2xl p-4 sm:p-5 space-y-2">
+            <h3 class="text-sm font-bold">مثال ملف robots.txt</h3>
+            <pre id="snippet-robots" dir="ltr" class="p-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)] font-mono overflow-x-auto">User-agent: *
+Allow: /
+Sitemap: https://mnooralshy-debug.github.io/nabd-media/sitemap.xml</pre>
+            <button type="button" data-copy="snippet-robots" class="copy-btn text-[var(--link)] hover:underline font-semibold">نسخ robots.txt</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Article Reader Modal -->
+  <div id="article-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true">
+    <div class="surface-card animate-enter rounded-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 border-b border-[var(--card-border)] flex items-start justify-between gap-3">
+        <h2 id="modal-article-title" class="text-base sm:text-lg font-bold leading-snug"></h2>
+        <button type="button" data-close="article-modal" aria-label="إغلاق" class="w-8 h-8 rounded-lg hover:bg-[var(--content)] text-lg shrink-0">×</button>
+      </div>
+      <div id="modal-article-body" class="p-4 sm:p-6 overflow-y-auto space-y-3 text-sm leading-7"></div>
+    </div>
+  </div>
+
+  <!-- Policy Modal -->
+  <div id="policy-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true">
+    <div class="surface-card animate-enter rounded-2xl w-full max-w-xl max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 border-b border-[var(--card-border)] flex items-center justify-between gap-2">
+        <h2 id="policy-title" class="text-base font-bold"></h2>
+        <button type="button" data-close="policy-modal" aria-label="إغلاق" class="w-8 h-8 rounded-lg hover:bg-[var(--content)] text-lg">×</button>
+      </div>
+      <div id="policy-body" class="p-4 sm:p-6 overflow-y-auto space-y-3 text-xs sm:text-sm leading-7"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="fixed bottom-4 inset-x-0 z-[60] flex justify-center pointer-events-none px-3">
+    <div id="toast" role="status" aria-live="polite" class="hidden px-4 py-2.5 rounded-xl bg-[var(--card)] border border-[var(--primary)] shadow-xl text-xs font-semibold text-center max-w-md"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      const STORAGE_KEY = 'nabd_media_saver_v1';
+      const $ = (id) => document.getElementById(id);
+      const fmtUsd = (n) => '$' + Number(n || 0).toFixed(2);
+      const fmtNum = (n) => Math.round(Number(n || 0)).toLocaleString('en-US');
+      const fmtIqd = (n) => Math.round(Number(n || 0)).toLocaleString('en-US') + ' IQD';
+      const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+
+      const BLOCKED_HOSTS = [
+        'youtube.com', 'youtu.be', 'netflix.com', 'tiktok.com', 'instagram.com',
+        'facebook.com', 'fb.watch', 'x.com', 'twitter.com', 'vimeo.com', 'shahid.mbc.net',
+        'disneyplus.com', 'primevideo.com', 'hulu.com', 'twitch.tv'
+      ];
+
+      const ARTICLES = [
+        {
+          id: 'm1',
+          cat: 'الربح والقبول',
+          title: 'لماذا تُرفض مواقع تحميل اليوتيوب في Google AdSense وكيف تبني بديلاً مقبولاً؟',
+          excerpt: 'الفرق بين أدوات تحميل الفيديو المرخّص وأدوات استخراج المحتوى المحمي، وكيف تضمن قبول موقعك في الإعلانات والظهور في البحث.',
+          body: [
+            'كثير من أصحاب المواقع الجديدة يفاجؤون برفض Google AdSense لمواقع تحميل الفيديوهات من المنصات الكبرى بسبب سياسات حقوق النشر والمحتوى ذي القيمة المنخفضة.',
+            'الحل الآمن والمستدام هو بناء موقع أدوات ميديا شرعي يخدم المستخدم فعلاً: فحص روابط الملفات المباشرة (.mp4/.webm) المرخّصة، ومعاينة الفيديوهات المحلية، واستخراج الصور المصغّرة، بجانب مقالات وشروحات أصلية مفيدة.',
+            'هذا النوع من المواقع يحافظ على أمان الدومين، ويمكنك إضافة إعلانات مباشرة لشركات عراقية أو التقديم بثقة لـ Google AdSense.'
+          ]
+        },
+        {
+          id: 'm2',
+          cat: 'تقنية الفيديو',
+          title: 'الفرق بين صيغ MP4 و WebM و MOV وأيهما الأفضل للمواقع والجوال',
+          excerpt: 'تعرف على الصيغة الأنسب لتقليل حجم الفيديو والحفاظ على جودة عالية عند النشر على الويب أو منصات التواصل.',
+          body: [
+            'تُعد صيغة MP4 الأكثر توافقاً على الهواتف وأجهزة الكمبيوتر ومتصفحات الويب، وهي الخيار الأول للمشاركة السريعة.',
+            'أما صيغة WebM فصُممت خصيصاً للويب وتوفر حجماً أصغر بجودة ممتازة، بينما تنتج صيغة MOV غالباً من أجهزة Apple بحجم ملف أكبر.'
+          ]
+        },
+        {
+          id: 'm3',
+          cat: 'مدفوعات وكي كارد',
+          title: 'كيف تصل أرباح موقعك الإعلانية إلى بطاقة كي كارد بأمان',
+          excerpt: 'مقارنة عملية بين الإعلانات المباشرة في العراق، والشبكات البديلة، وحوالات Google AdSense المصرفية.',
+          body: [
+            'عندما تبدأ بجلب زيارات من بحث كوكل، يمكنك عرض مساحات إعلانية مباشرة لمتاجر ومشاريع محلية واستلام المقابل فوراً عبر كي كارد / سوبر كي.',
+            'وبعد تحقيق شروط Google AdSense وبلوغ 100 دولار، تُحوّل الأرباح عبر حوالة بنكية دولية (IBAN/SWIFT) إلى حساب مصرفي داعم ثم تنقلها لبطاقتك بأمان.'
+          ]
+        },
+        {
+          id: 'm4',
+          cat: 'بحث كوكل (SEO)',
+          title: 'كيف تجعل موقعك يظهر في الصفحة الأولى من بحث كوكل مجاناً',
+          excerpt: 'دليل مبسّط لربط موقعك بأداة Google Search Console وإرسال ملف خريطة الموقع sitemap.xml.',
+          body: [
+            'بعد رفع موقعك على استضافة سريعة (مثل Firebase Hosting أو Cloudflare Pages) وربط الدومين، افتح Google Search Console وأضف رابط موقعك.',
+            'أرسل ملف sitemap.xml وتحقق من خلو الصفحات من الأخطاء، ثم أضف محتوى أصلياً باستمرار لتصعد في نتائج البحث خلال أسابيع.'
+          ]
+        }
+      ];
+
+      const GUIDE_STEPS = [
+        { id: 'p1', title: 'رفع مجلد الموقع على استضافة سريعة ومجانية (Firebase Hosting أو Cloudflare Pages)', desc: 'خدمة Firebase Hosting تابعة لـ Google وتمنحك شهادة أمان HTTPS تلقائياً وسرعة عالمية ممتازة.' },
+        { id: 'p2', title: 'حجز دومين خاص (مثل nabdmedia.com) وربطه بالاستضافة', desc: 'الدومين المخصص ضروري جداً للظهور الاحترافي في كوكل وللقبول في Google AdSense.' },
+        { id: 'p3', title: 'إضافة الموقع في Google Search Console وتأكيد الملكية', desc: 'ارفع ملف التحقق أو أضف سجل DNS ثم أرسل ملف sitemap.xml لبدء أرشفة الصفحات فوراً.' },
+        { id: 'p4', title: 'نشر 10–15 مقالاً أصلياً بجانب أداة الفيديو', desc: 'المقالات الأصلية هي ما يجعل كوكل يفهرس موقعك ويجعله مؤهلاً لقبول AdSense.' },
+        { id: 'p5', title: 'تقديم طلب Google AdSense ورفع ads.txt ثم ربط الاستلام', desc: 'بعد القبول، فعّل الإعلانات وأضف طريقة استلام مصرفية موثوقة أو ابدأ بالإعلانات المحلية عبر كي كارد.' }
+      ];
+
+      const POLICIES = {
+        about: { title: 'من نحن — نبض ميديا', body: '<p><strong>نبض ميديا</strong> منصة عربية تقدم أدوات عملية لحفظ روابط الفيديو المباشرة المرخّصة ومعاينة ملفات الفيديو المحلية واستخراج الصور المصغّرة منها، مع مقالات تقنية ومالية مبسطة.</p>' },
+        privacy: { title: 'سياسة الخصوصية', body: '<p>نحترم خصوصيتك. الملفات التي تختارها من جهازك تُعالج <strong>محلياً داخل متصفحك فقط</strong> ولا تُرفع إلى خوادمنا. عند تفعيل Google AdSense على النسخة الحقيقية قد تُستخدم ملفات تعريف الارتباط لعرض إعلانات ملائمة.</p>' },
+        dmca: { title: 'سياسة حقوق النشر وإخلاء المسؤولية (DMCA)', body: '<p>هذه الأداة مخصّصة حصرياً للروابط المباشرة التي يملك المستخدم حقوقها أو المرخّصة للتنزيل العام. لا نقوم باستضافة أي محتوى فيديو، ولا ندعم تجاوز أنظمة حماية النسخ (DRM) أو التنزيل غير المصرّح به من المنصات المحمية.</p>' },
+        contact: { title: 'اتصل بنا وحجز الإعلانات', body: '<p>لطلبات الإعلان المباشر أو الإبلاغ عن أي مخالفة حقوق نشر بعد نشر موقعك، ضع بريدك الرسمي هنا (مثال: <code dir="ltr" class="font-mono">contact@your-domain.com</code>).</p>' }
+      };
+
+      function defaultState() {
+        return {
+          balanceUsd: 148.50,
+          todayUsd: 6.40,
+          impressions: 12480,
+          clicks: 184,
+          exchangeRate: 1310,
+          pubId: 'pub-1234567890123456',
+          adMode: 'demo',
+          slots: { header: true, belowTool: true, sidebar: true, sponsor: true, inArticle: true },
+          chart14: [
+            { day: '12/16', usd: 4.1, imp: 760 }, { day: '12/17', usd: 4.8, imp: 820 },
+            { day: '12/18', usd: 3.9, imp: 710 }, { day: '12/19', usd: 5.5, imp: 940 },
+            { day: '12/20', usd: 6.2, imp: 1020 }, { day: '12/21', usd: 5.9, imp: 990 },
+            { day: '12/22', usd: 4.7, imp: 860 }, { day: '12/23', usd: 5.2, imp: 910 },
+            { day: '12/24', usd: 6.8, imp: 1120 }, { day: '12/25', usd: 7.4, imp: 1240 },
+            { day: '12/26', usd: 6.1, imp: 1050 }, { day: '12/27', usd: 5.7, imp: 980 },
+            { day: '12/28', usd: 6.9, imp: 1160 }, { day: '12/29', usd: 6.4, imp: 1090 }
+          ],
+          activity: [
+            { text: 'إعلانات أداة الفيديو المباشر', amount: 2.15, time: 'قبل 20 دقيقة' },
+            { text: 'ظهور بانر جانبي (300×250)', amount: 1.85, time: 'قبل ساعتين' },
+            { text: 'مشاهدات مقالات الميديا', amount: 1.40, time: 'اليوم صباحاً' },
+            { text: 'أداة التقاط الصور المصغّرة', amount: 1.00, time: 'أمس' }
+          ],
+          transactions: [
+            { id: 'TX-2041', date: '2026-12-20', route: 'إعلانات مباشرة', card: '•••• 4829', netUsd: 40.00, netIqd: 52400, status: 'completed' }
+          ],
+          guideDone: { p1: false, p2: false, p3: false, p4: false, p5: false }
+        };
+      }
+
+      let state = (() => {
+        try {
+          const r = localStorage.getItem(STORAGE_KEY);
+          if (!r) return defaultState();
+          const p = JSON.parse(r);
+          return Object.assign(defaultState(), p, {
+            slots: Object.assign(defaultState().slots, p.slots || {}),
+            guideDone: Object.assign(defaultState().guideDone, p.guideDone || {})
+          });
+        } catch { return defaultState(); }
+      })();
+      const saveState = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} };
+
+      let currentMode = 'public';
+      let currentOwnerTab = 'overview';
+      let currentChartRange = 7;
+      let currentDirectUrl = '';
+      let currentDirectFilename = 'video.mp4';
+      let localObjectUrl = null;
+      let chartPoints = [];
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+      }
+
+      function recordEarning(usd, imp, clicks, label) {
+        state.balanceUsd = Math.round((state.balanceUsd + usd) * 100) / 100;
+        state.todayUsd = Math.round((state.todayUsd + usd) * 100) / 100;
+        state.impressions += imp;
+        state.clicks += clicks;
+        const last = state.chart14[state.chart14.length - 1];
+        if (last) { last.usd = Math.round((last.usd + usd) * 100) / 100; last.imp += imp; }
+        state.activity.unshift({ text: label, amount: usd, time: 'الآن' });
+        state.activity = state.activity.slice(0, 7);
+        saveState();
+        updateBalances();
+        if (currentMode === 'owner' && currentOwnerTab === 'overview') renderOverview();
+      }
+
+      function updateBalances() {
+        const usd = fmtUsd(state.balanceUsd);
+        const iqd = fmtIqd(state.balanceUsd * state.exchangeRate);
+        $('header-balance-pill').textContent = usd;
+        $('sidebar-balance-usd').textContent = usd;
+        $('sidebar-balance-iqd').textContent = iqd;
+        $('preview-card-balance').textContent = usd;
+        $('kpi-balance').textContent = usd;
+        $('kpi-balance-iqd').textContent = '≈ ' + iqd;
+        $('kpi-today').textContent = fmtUsd(state.todayUsd);
+        $('kpi-impressions').textContent = fmtNum(state.impressions);
+        $('kpi-clicks').textContent = 'النقرات: ' + fmtNum(state.clicks);
+      }
+
+      function setMode(mode, ownerTab) {
+        currentMode = mode;
+        $('view-public').classList.toggle('hidden', mode !== 'public');
+        $('view-owner').classList.toggle('hidden', mode !== 'owner');
+        document.querySelectorAll('.mode-tab').forEach((b) => {
+          const active = b.dataset.mode === mode;
+          b.classList.toggle('bg-[var(--card)]', active);
+          b.classList.toggle('text-[var(--foreground)]', active);
+          b.classList.toggle('shadow-sm', active);
+          b.classList.toggle('text-[var(--muted-foreground)]', !active);
+        });
+        if (mode === 'public') renderAds();
+        else setOwnerTab(ownerTab || currentOwnerTab);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function setOwnerTab(tab) {
+        currentOwnerTab = tab;
+        ['overview', 'withdraw', 'ads', 'publish'].forEach((t) => $('otab-' + t).classList.toggle('hidden', t !== tab));
+        document.querySelectorAll('.owner-tab').forEach((b) => {
+          const active = b.dataset.otab === tab;
+          b.classList.toggle('bg-[var(--primary)]', active);
+          b.classList.toggle('text-[var(--primary-foreground)]', active);
+          b.classList.toggle('text-[var(--muted-foreground)]', !active);
+        });
+        if (tab === 'overview') renderOverview();
+        if (tab === 'withdraw') renderWithdraw();
+        if (tab === 'ads') renderAdsManager();
+        if (tab === 'publish') renderGuide();
+      }
+
+      /* ---------------- Ad Slots ---------------- */
+      function adMarkup(type, compact) {
+        const specs = {
+          header: { label: 'بانر علوي', size: '728×90', cpc: 0.25, title: 'استضافة سريعة لمواقع الأدوات والميديا', desc: 'أداء عالٍ وتوافق كامل مع Google Search و AdSense.' },
+          belowTool: { label: 'إعلان أسفل الأداة', size: 'Responsive', cpc: 0.20, title: 'أدوات مونتاج وتعديل فيديو احترافية', desc: 'قص وتحرير الفيديوهات بسرعة من المتصفح أو الجوال.' },
+          sidebar: { label: 'إعلان جانبي', size: '300×250', cpc: 0.18, title: 'احصل على دومين احترافي لموقعك', desc: 'ابدأ موقعك باسم مميز وفعّل شهادة الأمان HTTPS.' }
+        };
+        const info = specs[type];
+        if (state.adMode === 'blueprint') {
+          return `<div class="ad-slot-box rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-[var(--primary)]">موضع AdSense: ${info.label} (<span dir="ltr" class="font-mono">${info.size}</span>)</span>
+            <code dir="ltr" class="font-mono text-[var(--code-foreground)]">&lt;ins class="adsbygoogle"&gt;</code>
+          </div>`;
+        }
+        if (compact) {
+          return `<div class="ad-slot-box rounded-xl p-3.5 space-y-2 text-xs">
+            <div class="flex justify-between text-[var(--muted-foreground)]"><span>إعلان تجريبي</span><span dir="ltr" class="font-mono">${info.size}</span></div>
+            <div class="font-bold text-sm text-[var(--foreground)]">${info.title}</div>
+            <p class="text-[var(--muted-foreground)]">${info.desc}</p>
+            <button type="button" data-adclick="${info.label}" data-cpc="${info.cpc}" class="demo-ad-btn w-full h-8 rounded-lg bg-[var(--primary)]/10 text-[var(--primary)] hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] font-semibold transition-colors">محاكاة نقرة (+${fmtUsd(info.cpc)})</button>
+          </div>`;
+        }
+        return `<div class="ad-slot-box rounded-xl p-3 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="min-w-0">
+            <div class="text-xs text-[var(--muted-foreground)]">إعلان تجريبي • <span dir="ltr" class="font-mono">${info.size}</span></div>
+            <div class="font-bold text-sm truncate">${info.title}</div>
+            <div class="text-xs text-[var(--muted-foreground)] truncate">${info.desc}</div>
+          </div>
+          <button type="button" data-adclick="${info.label}" data-cpc="${info.cpc}" class="demo-ad-btn h-8 px-3.5 rounded-lg bg-[var(--primary)]/10 text-[var(--primary)] hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] text-xs font-semibold shrink-0 transition-colors">محاكاة نقرة (+${fmtUsd(info.cpc)})</button>
+        </div>`;
+      }
+
+      function renderAds() {
+        $('slot-header-wrap').innerHTML = state.slots.header ? adMarkup('header', false) : '';
+        $('slot-belowtool-wrap').innerHTML = state.slots.belowTool ? adMarkup('belowTool', false) : '';
+        $('slot-sidebar-wrap').innerHTML = state.slots.sidebar ? adMarkup('sidebar', true) : '';
+        $('slot-sponsor-wrap').innerHTML = state.slots.sponsor ? `
+          <div class="surface-card rounded-2xl p-4 space-y-2 text-xs">
+            <div class="flex justify-between items-center"><span class="font-bold text-sm">أعلن هنا مباشرة</span><span class="px-2 py-0.5 rounded bg-[var(--primary)]/10 text-[var(--primary)] font-semibold">كي كارد</span></div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">مكان مخصص لرعايات الشركات والمتاجر العراقية مع دفع مباشر إلى بطاقة كي كارد دون انتظار الحد الأدنى للشبكات.</p>
+          </div>` : '';
+        document.querySelectorAll('.demo-ad-btn').forEach((b) => {
+          b.addEventListener('click', () => {
+            const cpc = parseFloat(b.dataset.cpc) || 0.2;
+            recordEarning(cpc, 1, 1, 'نقرة إعلان: ' + b.dataset.adclick);
+            showToast(`تم تسجيل نقرة تجريبية (+${fmtUsd(cpc)})`);
+          });
+        });
+      }
+
+      /* ---------------- Direct Video URL Tool ---------------- */
+      function showUrlFeedback(kind, html) {
+        const box = $('url-feedback');
+        box.className = 'rounded-xl border p-3.5 text-xs leading-relaxed ';
+        if (kind === 'error') box.className += 'border-[var(--error)]/30 bg-[var(--error)]/10 text-[var(--foreground)]';
+        else if (kind === 'warn') box.className += 'border-[var(--warning)]/40 bg-[var(--warning)]/10 text-[var(--foreground)]';
+        else box.className += 'border-[var(--success)]/30 bg-[var(--success)]/10 text-[var(--foreground)]';
+        box.innerHTML = html;
+        box.classList.remove('hidden');
+      }
+
+      function initVideoTools() {
+        document.querySelectorAll('.vtool-tab').forEach((b) => {
+          b.addEventListener('click', () => {
+            const t = b.dataset.vtab;
+            $('vtab-url').classList.toggle('hidden', t !== 'url');
+            $('vtab-local').classList.toggle('hidden', t !== 'local');
+            document.querySelectorAll('.vtool-tab').forEach((x) => {
+              const active = x.dataset.vtab === t;
+              x.classList.toggle('bg-[var(--card)]', active);
+              x.classList.toggle('text-[var(--foreground)]', active);
+              x.classList.toggle('shadow-sm', active);
+              x.classList.toggle('text-[var(--muted-foreground)]', !active);
+            });
+          });
+        });
+        document.querySelector('.vtool-tab[data-vtab="url"]').click();
+
+        $('url-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          $('url-feedback').classList.add('hidden');
+          $('url-result-card').classList.add('hidden');
+          $('res-preview-video').classList.add('hidden');
+          $('res-preview-video').removeAttribute('src');
+
+          if (!$('rights-confirm').checked) {
+            showUrlFeedback('error', 'يرجى تأكيد أنك تملك حقوق الفيديو أو لديك إذن بتنزيله قبل المتابعة.');
+            return;
+          }
+
+          const raw = $('video-url-input').value.trim();
+          let parsed;
+          try {
+            parsed = new URL(raw);
+          } catch {
+            showUrlFeedback('error', 'الرابط غير صالح. تأكد من إدخال رابط يبدأ بـ <code dir="ltr" class="font-mono">https://</code> وينتهي بصيغة فيديو مباشرة مثل <code dir="ltr" class="font-mono">.mp4</code>.');
+            return;
+          }
+
+          if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+            showUrlFeedback('error', 'يُسمح فقط بروابط HTTP أو HTTPS الآمنة.');
+            return;
+          }
+
+          const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
+          const isBlocked = BLOCKED_HOSTS.some((bh) => host === bh || host.endsWith('.' + bh));
+          if (isBlocked) {
+            showUrlFeedback('warn',
+              `<strong>لا يمكن التنزيل من (${esc(host)}):</strong><br/>` +
+              `هذه المنصة تمنع التحميل المباشر وتحمي محتواها بحقوق النشر أو DRM. لتجنب حظر موقعك في كوكل و<strong>Google AdSense</strong>، تدعم هذه الأداة فقط روابط الفيديو المباشرة المرخّصة (<code dir="ltr" class="font-mono">.mp4 / .webm / .mov</code>) أو تبويب <strong>«ملف من جهازك»</strong> لمعاينة فيديوهاتك والتقاط الصور المصغّرة.`
+            );
+            return;
+          }
+
+          const pathName = parsed.pathname || '';
+          const extMatch = pathName.match(/\.(mp4|webm|mov|m4v)$/i);
+          if (!extMatch) {
+            showUrlFeedback('warn',
+              `الرابط لا يبدو كملف فيديو مباشر (<code dir="ltr" class="font-mono">.mp4 / .webm / .mov / .m4v</code>). تأكد أنك لصقت رابط الملف المباشر نفسه وليس رابط صفحة ويب.`
+            );
+            return;
+          }
+
+          const filename = decodeURIComponent(pathName.split('/').pop() || ('video.' + extMatch[1].toLowerCase()));
+          currentDirectUrl = parsed.href;
+          currentDirectFilename = filename;
+
+          $('res-filename').textContent = filename;
+          $('res-meta').textContent = `المصدر: ${host} • الصيغة: ${extMatch[1].toUpperCase()}`;
+          $('res-open-link').href = parsed.href;
+          $('res-progress-wrap').classList.add('hidden');
+          $('url-result-card').classList.remove('hidden');
+
+          // Optional browser preview if reachable
+          const vid = $('res-preview-video');
+          vid.src = parsed.href;
+          vid.onloadedmetadata = () => vid.classList.remove('hidden');
+          vid.onerror = () => vid.classList.add('hidden');
+
+          recordEarning(0.03, 1, 0, 'استخدام أداة فحص رابط فيديو');
+          showUrlFeedback('ok', 'الرابط بصيغة فيديو مباشرة صالحة. يمكنك الضغط على «بدء التنزيل المباشر» أو فتح الرابط مباشرة.');
+        });
+
+        $('res-download-btn').addEventListener('click', async () => {
+          if (!currentDirectUrl) return;
+          const wrap = $('res-progress-wrap');
+          const bar = $('res-progress-bar');
+          const text = $('res-progress-text');
+          wrap.classList.remove('hidden');
+          bar.style.width = '18%';
+          text.textContent = 'جارٍ طلب ملف الفيديو من المصدر...';
+
+          try {
+            const resp = await fetch(currentDirectUrl);
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            bar.style.width = '65%';
+            text.textContent = 'جارٍ تجهيز الملف للحفظ...';
+            const blob = await resp.blob();
+            const blobUrl = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = blobUrl;
+            a.download = currentDirectFilename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+            bar.style.width = '100%';
+            text.textContent = `تم إرسال الملف (${(blob.size / (1024 * 1024)).toFixed(2)} MB) إلى تنزيلات متصفحك.`;
+            showToast('بدأ تنزيل الفيديو بنجاح.');
+          } catch {
+            bar.style.width = '100%';
+            text.textContent = 'المصدر يمنع التحميل البرمجي المباشر (CORS) — استخدم زر «فتح الرابط ↗» ثم اضغط حفظ الفيديو من المتصفح.';
+            showToast('افتح الرابط مباشرة لحفظ الملف بسبب سياسة CORS للمصدر.');
+          }
+        });
+
+        /* ---------------- Local File Inspector & Thumbnail Tool ---------------- */
+        const dz = $('local-dropzone');
+        const input = $('local-file-input');
+        const player = $('local-video-player');
+
+        const handleFile = (file) => {
+          if (!file || !file.type.startsWith('video/')) {
+            showToast('يرجى اختيار ملف فيديو صالح.');
+            return;
+          }
+          if (localObjectUrl) URL.revokeObjectURL(localObjectUrl);
+          localObjectUrl = URL.createObjectURL(file);
+          player.src = localObjectUrl;
+          $('lv-name').textContent = file.name;
+          $('lv-size').textContent = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+          $('local-workspace').classList.remove('hidden');
+
+          player.onloadedmetadata = () => {
+            $('lv-res').textContent = `${player.videoWidth} × ${player.videoHeight}`;
+            const s = Math.round(player.duration || 0);
+            const m = Math.floor(s / 60);
+            const sec = String(s % 60).padStart(2, '0');
+            $('lv-dur').textContent = `${m}:${sec}`;
+          };
+          recordEarning(0.02, 1, 0, 'استخدام أداة فيديو محلي');
+          showToast('تم فتح الفيديو محلياً داخل متصفحك.');
+        };
+
+        input.addEventListener('change', (e) => handleFile(e.target.files[0]));
+        ['dragenter', 'dragover'].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add('dropzone-active'); }));
+        ['dragleave', 'drop'].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove('dropzone-active'); }));
+        dz.addEventListener('drop', (e) => handleFile(e.dataTransfer.files[0]));
+
+        const captureFrame = (mime, ext) => {
+          if (!player.videoWidth) { showToast('انتظر تحميل الفيديو أولاً.'); return; }
+          const canvas = $('thumb-canvas');
+          canvas.width = player.videoWidth;
+          canvas.height = player.videoHeight;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(player, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL(mime, 0.92);
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = `thumbnail-${Date.now()}.${ext}`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          showToast(`تم حفظ الصورة المصغّرة بصيغة ${ext.toUpperCase()} بنجاح.`);
+        };
+        $('capture-thumb-png').addEventListener('click', () => captureFrame('image/png', 'png'));
+        $('capture-thumb-jpg').addEventListener('click', () => captureFrame('image/jpeg', 'jpg'));
+      }
+
+      /* ---------------- Articles ---------------- */
+      function renderArticles() {
+        $('articles-grid').innerHTML = ARTICLES.map((a) => `
+          <article class="surface-card surface-card-interactive rounded-2xl p-4 space-y-2 cursor-pointer" data-art="${a.id}">
+            <span class="inline-block px-2 py-0.5 rounded bg-[var(--content)] text-[var(--primary)] text-xs font-semibold">${a.cat}</span>
+            <h3 class="text-sm font-bold leading-snug">${esc(a.title)}</h3>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${esc(a.excerpt)}</p>
+            <div class="text-xs text-[var(--link)] font-semibold pt-1">قراءة المقال ←</div>
+          </article>
+        `).join('');
+        document.querySelectorAll('[data-art]').forEach((el) => {
+          el.addEventListener('click', () => {
+            const art = ARTICLES.find((x) => x.id === el.dataset.art);
+            if (!art) return;
+            $('modal-article-title').textContent = art.title;
+            $('modal-article-body').innerHTML = art.body.map((p) => `<p>${esc(p)}</p>`).join('');
+            recordEarning(0.02, 1, 0, 'قراءة مقال: ' + art.cat);
+            $('article-modal').classList.remove('hidden');
+          });
+        });
+      }
+
+      /* ---------------- Overview Chart ---------------- */
+      function renderOverview() {
+        updateBalances();
+        document.querySelectorAll('.chart-range-btn').forEach((b) => {
+          const active = Number(b.dataset.range) === currentChartRange;
+          b.classList.toggle('bg-[var(--card)]', active);
+          b.classList.toggle('shadow-sm', active);
+          b.classList.toggle('text-[var(--foreground)]', active);
+          b.classList.toggle('text-[var(--muted-foreground)]', !active);
+        });
+        $('activity-feed').innerHTML = state.activity.map((ev) => `
+          <li class="pt-2 first:pt-0 flex justify-between gap-2 text-xs">
+            <div class="min-w-0"><div class="font-medium truncate">${esc(ev.text)}</div><div class="text-[var(--muted-foreground)]">${esc(ev.time)}</div></div>
+            <span dir="ltr" class="font-bold text-[var(--success)] shrink-0">+${fmtUsd(ev.amount)}</span>
+          </li>
+        `).join('');
+        drawChart();
+      }
+
+      function drawChart(hoverIdx = -1) {
+        const canvas = $('earnings-canvas');
+        if (!canvas) return;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        if (rect.width < 10) return;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        const st = getComputedStyle(document.documentElement);
+        const fg = st.getPropertyValue('--muted-foreground').trim() || '#64748b';
+        const grid = st.getPropertyValue('--card-border').trim() || '#cbd5e1';
+        const primary = st.getPropertyValue('--primary').trim() || '#0f766e';
+        const cardBg = st.getPropertyValue('--card').trim() || '#ffffff';
+
+        const data = state.chart14.slice(-currentChartRange);
+        const padL = 44, padR = 14, padT = 16, padB = 28;
+        const plotW = rect.width - padL - padR, plotH = rect.height - padT - padB;
+        const maxVal = Math.max(8, ...data.map((d) => d.usd)) * 1.15;
+
+        ctx.clearRect(0, 0, rect.width, rect.height);
+        ctx.font = '12px system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        for (let i = 0; i <= 4; i++) {
+          const val = (maxVal / 4) * i;
+          const y = padT + plotH - (val / maxVal) * plotH;
+          ctx.strokeStyle = grid;
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(rect.width - padR, y); ctx.stroke();
+          ctx.fillStyle = fg;
+          ctx.fillText('$' + val.toFixed(0), padL - 6, y);
+        }
+
+        chartPoints = data.map((d, i) => ({
+          x: padL + (plotW / Math.max(1, data.length - 1)) * i,
+          y: padT + plotH - (d.usd / maxVal) * plotH,
+          data: d
+        }));
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(chartPoints[0].x, padT + plotH);
+        chartPoints.forEach((p) => ctx.lineTo(p.x, p.y));
+        ctx.lineTo(chartPoints[chartPoints.length - 1].x, padT + plotH);
+        ctx.closePath();
+        ctx.globalAlpha = 0.14;
+        ctx.fillStyle = primary;
+        ctx.fill();
+        ctx.restore();
+
+        ctx.beginPath();
+        chartPoints.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+        ctx.strokeStyle = primary;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        const step = data.length > 10 ? 2 : 1;
+        chartPoints.forEach((p, i) => {
+          if (i % step === 0 || i === data.length - 1) { ctx.fillStyle = fg; ctx.fillText(p.data.day, p.x, padT + plotH + 8); }
+          ctx.beginPath(); ctx.arc(p.x, p.y, i === hoverIdx ? 5 : 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = i === hoverIdx ? primary : cardBg; ctx.fill();
+          ctx.lineWidth = 2; ctx.strokeStyle = primary; ctx.stroke();
+        });
+      }
+
+      /* ---------------- Withdraw Tab ---------------- */
+      function updateWithdrawCalc() {
+        const sel = $('wd-route');
+        const opt = sel.options[sel.selectedIndex];
+        const feePct = parseFloat(opt.dataset.feePct) || 0;
+        const feeFixed = parseFloat(opt.dataset.feeFixed) || 0;
+        const amt = Math.max(0, parseFloat($('wd-amount').value) || 0);
+        const rate = Math.max(100, parseFloat($('wd-rate').value) || state.exchangeRate);
+        const fee = amt > 0 ? Math.min(amt, (amt * feePct) / 100 + feeFixed) : 0;
+        const net = Math.max(0, amt - fee);
+        $('calc-fee').textContent = '-' + fmtUsd(fee);
+        $('calc-net-usd').textContent = fmtUsd(net);
+        $('calc-net-iqd').textContent = fmtIqd(net * rate);
+        $('preview-card-holder').textContent = $('wd-holder').value.trim() || 'حامل البطاقة';
+        const digits = $('wd-card').value.replace(/\D/g, '');
+        $('preview-card-number').textContent = '•••• •••• •••• ' + (digits.slice(-4) || '0000');
+      }
+
+      function renderWithdraw() {
+        updateBalances();
+        $('wd-rate').value = state.exchangeRate;
+        updateWithdrawCalc();
+        $('tx-count').textContent = `${state.transactions.length} عمليات`;
+        $('tx-tbody').innerHTML = state.transactions.map((t) => `
+          <tr>
+            <td class="px-4 py-3 tabular-nums" dir="ltr">${esc(t.date)}</td>
+            <td class="px-4 py-3">${esc(t.route)}</td>
+            <td class="px-4 py-3 font-mono" dir="ltr">${esc(t.card)}</td>
+            <td class="px-4 py-3 font-bold text-[var(--success)] tabular-nums" dir="ltr">${fmtUsd(t.netUsd)}</td>
+            <td class="px-4 py-3 tabular-nums" dir="ltr">${fmtIqd(t.netIqd)}</td>
+            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded font-semibold ${t.status === 'pending' ? 'bg-[var(--warning)]/15 text-[var(--warning)]' : 'bg-[var(--success)]/15 text-[var(--success)]'}">${t.status === 'pending' ? 'قيد المراجعة' : 'مكتمل (تجريبي)'}</span></td>
+          </tr>
+        `).join('');
+      }
+
+      /* ---------------- Ads Manager ---------------- */
+      function renderAdsManager() {
+        const meta = [
+          { key: 'header', name: 'بانر علوي (728×90)' },
+          { key: 'belowTool', name: 'إعلان أسفل أداة الفيديو' },
+          { key: 'sidebar', name: 'مربع جانبي (300×250)' },
+          { key: 'sponsor', name: 'صندوق إعلان مباشر (كي كارد)' }
+        ];
+        $('ad-display-mode').value = state.adMode;
+        $('ad-toggles-list').innerHTML = meta.map((m) => `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[var(--content)] text-xs">
+            <span class="font-bold">${m.name}</span>
+            <button type="button" role="switch" aria-checked="${state.slots[m.key]}" data-slot="${m.key}" data-on="${state.slots[m.key]}" class="switch-track"><span class="switch-thumb"></span></button>
+          </div>
+        `).join('');
+        document.querySelectorAll('[data-slot]').forEach((sw) => {
+          sw.addEventListener('click', () => {
+            const k = sw.dataset.slot;
+            state.slots[k] = !state.slots[k];
+            saveState();
+            renderAdsManager();
+          });
+        });
+        $('pub-id-input').value = state.pubId;
+        updateSnippets();
+      }
+
+      function updateSnippets() {
+        const cid = ($('pub-id-input').value.trim() || 'pub-XXXXXXXXXXXXXXXX').replace(/[^a-zA-Z0-9-]/g, '');
+        state.pubId = cid;
+        $('snippet-head').textContent = `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-${cid}" crossorigin="anonymous"><\/script>`;
+        $('snippet-adstxt').textContent = `google.com, ${cid}, DIRECT, f08c47fec0942fa0`;
+      }
+
+      /* ---------------- Google Publishing Guide ---------------- */
+      function renderGuide() {
+        const done = GUIDE_STEPS.filter((s) => state.guideDone[s.id]).length;
+        $('guide-badge').textContent = `${done} / ${GUIDE_STEPS.length}`;
+        $('guide-list').innerHTML = GUIDE_STEPS.map((s) => {
+          const c = !!state.guideDone[s.id];
+          return `<label class="flex items-start gap-3 p-3.5 rounded-xl bg-[var(--content)] border border-[var(--card-border)] cursor-pointer">
+            <input type="checkbox" data-gid="${s.id}" ${c ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-[var(--primary)] shrink-0" />
+            <div class="space-y-0.5"><div class="text-xs sm:text-sm font-bold ${c ? 'line-through text-[var(--muted-foreground)]' : ''}">${s.title}</div><div class="text-xs text-[var(--muted-foreground)]">${s.desc}</div></div>
+          </label>`;
+        }).join('');
+        document.querySelectorAll('[data-gid]').forEach((cb) => {
+          cb.addEventListener('change', () => { state.guideDone[cb.dataset.gid] = cb.checked; saveState(); renderGuide(); });
+        });
+      }
+
+      /* ---------------- Wiring ---------------- */
+      $('brand-btn').addEventListener('click', () => setMode('public'));
+      document.querySelectorAll('.mode-tab').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+      document.querySelectorAll('.owner-tab').forEach((b) => b.addEventListener('click', () => setOwnerTab(b.dataset.otab)));
+      $('top-google-guide-btn').addEventListener('click', () => setMode('owner', 'publish'));
+      $('sidebar-google-btn').addEventListener('click', () => setMode('owner', 'publish'));
+      $('sidebar-withdraw-btn').addEventListener('click', () => setMode('owner', 'withdraw'));
+      $('open-withdraw-inline').addEventListener('click', () => setMode('owner', 'withdraw'));
+
+      const calcFx = () => {
+        const u = parseFloat($('fx-usd').value) || 0;
+        const r = parseFloat($('fx-rate').value) || 1310;
+        state.exchangeRate = r;
+        $('fx-result').textContent = fmtIqd(u * r);
+        updateBalances();
+      };
+      $('fx-usd').addEventListener('input', calcFx);
+      $('fx-rate').addEventListener('input', calcFx);
+
+      document.querySelectorAll('.policy-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          const p = POLICIES[b.dataset.policy];
+          $('policy-title').textContent = p.title;
+          $('policy-body').innerHTML = p.body;
+          $('policy-modal').classList.remove('hidden');
+        });
+      });
+      document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => $(b.dataset.close).classList.add('hidden')));
+      ['article-modal', 'policy-modal'].forEach((id) => $(id).addEventListener('click', (e) => { if (e.target.id === id) $(id).classList.add('hidden'); }));
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('article-modal').classList.add('hidden'); $('policy-modal').classList.add('hidden'); } });
+
+      document.querySelectorAll('.chart-range-btn').forEach((b) => b.addEventListener('click', () => { currentChartRange = Number(b.dataset.range); renderOverview(); }));
+      $('simulate-traffic-btn').addEventListener('click', () => {
+        const imp = Math.floor(300 + Math.random() * 400);
+        const clk = Math.floor(4 + Math.random() * 10);
+        const gain = Math.round(((imp / 1000) * 1.4 + clk * 0.14) * 100) / 100;
+        recordEarning(gain, imp, clk, `زيارات جديدة (${fmtNum(imp)} مشاهدة)`);
+        showToast(`تمت محاكاة زوار وإضافة +${fmtUsd(gain)}`);
+      });
+
+      const canvas = $('earnings-canvas');
+      canvas.addEventListener('mousemove', (e) => {
+        if (!chartPoints.length) return;
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        let best = 0, minD = Infinity;
+        chartPoints.forEach((p, i) => { const d = Math.abs(p.x - mx); if (d < minD) { minD = d; best = i; } });
+        drawChart(best);
+        const pt = chartPoints[best];
+        const tip = $('chart-tooltip');
+        tip.innerHTML = `<div class="font-bold" dir="ltr">${pt.data.day}</div><div class="text-[var(--success)] font-bold" dir="ltr">${fmtUsd(pt.data.usd)}</div>`;
+        tip.style.left = Math.min(rect.width - 90, Math.max(8, pt.x - 40)) + 'px';
+        tip.style.top = Math.max(8, pt.y - 54) + 'px';
+        tip.classList.remove('hidden');
+      });
+      canvas.addEventListener('mouseleave', () => { $('chart-tooltip').classList.add('hidden'); drawChart(-1); });
+      window.addEventListener('resize', () => { if (currentMode === 'owner' && currentOwnerTab === 'overview') drawChart(); });
+      window.addEventListener('themechange', () => { if (currentMode === 'owner' && currentOwnerTab === 'overview') drawChart(); });
+
+      $('wd-card').addEventListener('input', (e) => {
+        e.target.value = e.target.value.replace(/\D/g, '').slice(0, 16).replace(/(.{4})/g, '$1 ').trim();
+        updateWithdrawCalc();
+      });
+      ['wd-route', 'wd-holder', 'wd-amount', 'wd-rate'].forEach((id) => $(id).addEventListener('input', updateWithdrawCalc));
+      $('withdraw-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const err = $('wd-error');
+        err.classList.add('hidden');
+        const sel = $('wd-route');
+        const opt = sel.options[sel.selectedIndex];
+        const min = parseFloat(opt.dataset.min) || 10;
+        const amt = parseFloat($('wd-amount').value) || 0;
+        const digits = $('wd-card').value.replace(/\D/g, '');
+        if (digits.length !== 16) { err.textContent = 'أدخل 16 رقماً للبطاقة التجريبية.'; err.classList.remove('hidden'); return; }
+        if (amt < min) { err.textContent = `الحد الأدنى هو ${fmtUsd(min)}.`; err.classList.remove('hidden'); return; }
+        if (amt > state.balanceUsd) { err.textContent = `الرصيد المتاح غير كافٍ (${fmtUsd(state.balanceUsd)}).`; err.classList.remove('hidden'); return; }
+        const fee = Math.min(amt, (amt * (parseFloat(opt.dataset.feePct) || 0)) / 100 + (parseFloat(opt.dataset.feeFixed) || 0));
+        const net = Math.round((amt - fee) * 100) / 100;
+        const rate = parseFloat($('wd-rate').value) || state.exchangeRate;
+        state.balanceUsd = Math.round((state.balanceUsd - amt) * 100) / 100;
+        state.transactions.unshift({
+          id: 'TX-' + Math.floor(3000 + Math.random() * 6000),
+          date: new Date().toISOString().slice(0, 10),
+          route: opt.text.split('→')[0].trim(),
+          card: '•••• ' + digits.slice(-4),
+          netUsd: net, netIqd: Math.round(net * rate), status: 'pending'
+        });
+        saveState();
+        renderWithdraw();
+        showToast(`تم تسجيل طلب تحويل تجريبي بقيمة ${fmtUsd(net)}`);
+      });
+
+      $('ad-display-mode').addEventListener('change', (e) => { state.adMode = e.target.value; saveState(); showToast('تم تحديث نمط عرض الإعلانات.'); });
+      $('pub-id-input').addEventListener('input', () => { updateSnippets(); saveState(); });
+      document.querySelectorAll('.copy-btn').forEach((b) => b.addEventListener('click', () => {
+        const txt = $(b.dataset.copy).textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => showToast('تم النسخ بنجاح.')).catch(() => showToast('انسخ النص يدوياً.'));
+        } else showToast('انسخ النص يدوياً.');
+      }));
+      $('reset-demo-btn').addEventListener('click', () => {
+        state = defaultState(); saveState(); updateBalances(); renderAds(); setOwnerTab(currentOwnerTab);
+        showToast('تمت إعادة تعيين البيانات التجريبية.');
+      });
+
+      // Boot
+      initVideoTools();
+      renderArticles();
+      updateBalances();
+      renderAds();
+      setMode('public');
+    })();
+  </script>
+</body>
+</html>
